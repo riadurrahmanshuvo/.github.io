@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riadur Rahman — MCP Server Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05050f;--bg2:#0c0c1e;--bg3:#13132a;--bg4:#1a1a38;
+  --cyan:#00e5ff;--violet:#7c3aed;--violet2:#a855f7;
+  --gold:#f59e0b;--green:#10b981;--red:#f43f5e;
+  --white:#eef0ff;--gray:#6b7280;--gray2:#9ca3af;
+  --border:rgba(124,58,237,0.18);--border2:rgba(0,229,255,0.15);
+  --glow-v:rgba(124,58,237,0.4);--glow-c:rgba(0,229,255,0.3);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;width:10px;height:10px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(0,229,255,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease;mix-blend-mode:screen}
+
+/* CANVAS BG */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.4}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:0 48px;height:68px;display:flex;align-items:center;justify-content:space-between;background:rgba(5,5,15,0.8);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--violet),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px;color:#fff}
+.nav-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px;color:var(--white)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{color:var(--gray2);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;letter-spacing:.3px}
+.nav-links a:hover{color:var(--cyan)}
+.nav-cta{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:8px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:none;font-family:'Outfit',sans-serif;transition:all .2s;text-decoration:none;letter-spacing:.3px}
+.nav-cta:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 20px var(--glow-c)}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* WRAPPER */
+.wrap{position:relative;z-index:1}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 48px 60px;position:relative;gap:60px;max-width:1300px;margin:0 auto}
+.hero-left{flex:1}
+.hero-right{flex:0 0 420px}
+
+.status-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);color:var(--green);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:28px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero h1{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(44px,5.5vw,76px);font-weight:800;line-height:1.05;letter-spacing:-1px;margin-bottom:24px}
+.hero h1 .line2{display:block;background:linear-gradient(135deg,var(--cyan) 0%,var(--violet2) 60%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:18px;color:var(--gray2);line-height:1.8;max-width:520px;margin-bottom:36px;font-weight:300}
+.hero-sub strong{color:var(--white);font-weight:600}
+
+.hero-btns{display:flex;gap:14px;margin-bottom:48px}
+.btn-glow{background:linear-gradient(135deg,var(--violet),#0891b2);color:#fff;border:none;border-radius:10px;padding:14px 32px;font-size:15px;font-weight:600;cursor:none;font-family:'Outfit',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s;box-shadow:0 4px 20px rgba(124,58,237,0.35)}
+.btn-glow:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(124,58,237,0.55)}
+.btn-ghost{background:transparent;color:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 28px;font-size:15px;font-weight:500;cursor:none;font-family:'Outfit',sans-serif;text-decoration:none;transition:border-color .2s}
+.btn-ghost:hover{border-color:var(--cyan)}
+
+.hero-stats{display:flex;gap:32px}
+.hstat{border-left:2px solid var(--violet);padding-left:16px}
+.hstat-n{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:800;color:var(--cyan)}
+.hstat-l{font-size:12px;color:var(--gray);margin-top:2px;text-transform:uppercase;letter-spacing:.8px}
+
+/* DEV CARD */
+.dev-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:32px;position:relative;overflow:hidden}
+.dev-card::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,229,255,0.15),transparent 70%);pointer-events:none}
+.dev-card::after{content:'';position:absolute;bottom:-40px;left:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(124,58,237,0.15),transparent 70%);pointer-events:none}
+
+.dev-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;color:#fff;margin-bottom:16px;box-shadow:0 0 24px rgba(0,229,255,0.3)}
+.dev-name{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px}
+.dev-title{color:var(--cyan);font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
+.dev-info-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;color:var(--gray2)}
+.dev-info-row a{color:var(--gray2);text-decoration:none;transition:color .2s}
+.dev-info-row a:hover{color:var(--cyan)}
+.dev-info-icon{width:32px;height:32px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.dev-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--gold);font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-top:16px;letter-spacing:.5px}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.skill-tag{background:var(--bg3);border:1px solid var(--border);color:var(--gray2);font-size:11px;padding:4px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace}
+
+/* SECTION COMMON */
+.section{padding:100px 48px;max-width:1300px;margin:0 auto}
+.s-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.s-line{width:32px;height:2px;background:var(--cyan)}
+.s-tag{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+.s-title{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.1;margin-bottom:16px;letter-spacing:-.5px}
+.s-sub{font-size:17px;color:var(--gray2);line-height:1.8;max-width:580px;margin-bottom:64px;font-weight:300}
+
+/* HOW IT WORKS — CONNECTED STEPS */
+.how-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;position:relative}
+.how-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:32px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.how-card:hover{transform:translateY(-6px);border-color:rgba(0,229,255,0.4);box-shadow:0 12px 40px rgba(0,229,255,0.08)}
+.how-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--violet),var(--cyan));opacity:0;transition:opacity .3s}
+.how-card:hover::before{opacity:1}
+.how-num{font-family:'Bricolage Grotesque',sans-serif;font-size:60px;font-weight:800;color:rgba(0,229,255,0.08);position:absolute;top:16px;right:24px;line-height:1}
+.how-icon-wrap{width:52px;height:52px;border-radius:14px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px}
+.how-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;margin-bottom:10px}
+.how-card p{font-size:14px;color:var(--gray2);line-height:1.8}
+.how-connector{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:2;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-58%) scale(1.05)}}
+
+/* DEMO TERMINAL */
+.demo-outer{background:var(--bg2);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:32px;box-shadow:0 0 60px rgba(124,58,237,0.12)}
+.demo-titlebar{background:var(--bg3);padding:14px 20px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.tdot{width:12px;height:12px;border-radius:50%}
+.demo-titlebar .title{margin-left:8px;font-size:13px;color:var(--gray2);font-family:'JetBrains Mono',monospace}
+.demo-titlebar .badge{margin-left:auto;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+.demo-body{display:grid;grid-template-columns:1fr 1fr;min-height:360px}
+.demo-chat{padding:24px;border-right:1px solid var(--border);overflow-y:auto;max-height:420px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.demo-result{padding:24px;background:rgba(0,0,0,0.2)}
+.chat-msg{margin-bottom:16px}
+.chat-msg.user .bubble{background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.3);border-radius:12px 12px 4px 12px;padding:10px 14px;font-size:13px;max-width:90%;margin-left:auto;font-family:'JetBrains Mono',monospace;color:var(--violet2)}
+.chat-msg.ai .bubble{background:var(--bg3);border:1px solid var(--border);border-radius:4px 12px 12px 12px;padding:10px 14px;font-size:13px;max-width:95%;font-family:'JetBrains Mono',monospace;color:var(--gray2)}
+.chat-msg .label{font-size:11px;color:var(--gray);margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
+.chat-msg.user .label{text-align:right;color:var(--violet2)}
+.result-title{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;font-weight:600}
+.result-table{width:100%;border-collapse:collapse}
+.result-table th{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--gray);padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+.result-table td{font-size:13px;padding:10px 10px;border-bottom:1px solid rgba(255,255,255,0.04);font-family:'JetBrains Mono',monospace;color:var(--gray2)}
+.result-table tr:hover td{background:rgba(0,229,255,0.03);color:var(--white)}
+.status-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.s-pending{background:rgba(245,158,11,0.15);color:var(--gold);border:1px solid rgba(245,158,11,0.3)}
+.s-paid{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.3)}
+.s-delivered{background:rgba(0,229,255,0.1);color:var(--cyan);border:1px solid rgba(0,229,255,0.25)}
+
+.demo-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--border)}
+.dstat{padding:16px 20px;border-right:1px solid var(--border);text-align:center}
+.dstat:last-child{border-right:none}
+.dstat-n{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--cyan)}
+.dstat-l{font-size:11px;color:var(--gray);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+
+.demo-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px}
+.dtab{padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--gray);border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.5px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.dtab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* SERVICES */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.svc-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:30px;transition:all .3s;position:relative;overflow:hidden}
+.svc-card:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,229,255,0.08)}
+.svc-card.featured{border-color:rgba(124,58,237,0.5);background:linear-gradient(145deg,rgba(124,58,237,0.08),var(--bg2))}
+.svc-feat-badge{position:absolute;top:16px;right:16px;background:var(--violet);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+.svc-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:20px}
+.svc-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;margin-bottom:10px}
+.svc-card p{font-size:14px;color:var(--gray2);line-height:1.8;margin-bottom:20px}
+.svc-features{list-style:none;margin-bottom:24px}
+.svc-features li{font-size:13px;color:var(--gray2);padding:4px 0;display:flex;align-items:center;gap:8px}
+.svc-features li::before{content:'✓';color:var(--green);font-weight:700;font-size:12px}
+.svc-price{font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:800;color:var(--cyan)}
+.svc-price span{font-family:'Outfit',sans-serif;font-size:14px;color:var(--gray);font-weight:400}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.proj-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:all .3s}
+.proj-card:hover{transform:translateY(-5px);border-color:rgba(0,229,255,0.35);box-shadow:0 16px 48px rgba(0,0,0,0.3)}
+.proj-img{width:100%;height:180px;overflow:hidden;background:var(--bg3);position:relative}
+.proj-img svg{width:100%;height:100%}
+.proj-body{padding:20px}
+.proj-tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.proj-tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+.pt-v{background:rgba(124,58,237,0.15);color:var(--violet2);border:1px solid rgba(124,58,237,0.3)}
+.pt-c{background:rgba(0,229,255,0.1);color:var(--cyan);border:1px solid rgba(0,229,255,0.25)}
+.pt-g{background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.pt-o{background:rgba(245,158,11,0.1);color:var(--gold);border:1px solid rgba(245,158,11,0.25)}
+.proj-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px}
+.proj-card p{font-size:13px;color:var(--gray2);line-height:1.7;margin-bottom:14px}
+.proj-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pchip{background:var(--bg3);color:var(--gray);font-size:11px;padding:3px 8px;border-radius:5px;font-family:'JetBrains Mono',monospace}
+
+/* CTA */
+.cta-section{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:28px;padding:80px 60px;text-align:center;overflow:hidden;margin:0 48px 100px}
+.cta-glow-left{position:absolute;left:-80px;top:50%;transform:translateY(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(124,58,237,0.2),transparent 70%);pointer-events:none}
+.cta-glow-right{position:absolute;right:-80px;top:50%;transform:translateY(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(0,229,255,0.15),transparent 70%);pointer-events:none}
+.cta-section h2{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(36px,5vw,60px);font-weight:800;margin-bottom:16px;line-height:1.1}
+.cta-section h2 span{background:linear-gradient(135deg,var(--cyan),var(--violet2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cta-section p{font-size:18px;color:var(--gray2);max-width:500px;margin:0 auto 36px;line-height:1.7;font-weight:300}
+.free-tag{display:inline-block;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:var(--gold);font-size:13px;font-weight:600;padding:7px 18px;border-radius:20px;margin-bottom:28px;letter-spacing:.3px}
+.contact-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.contact-btn{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);color:var(--gray2);text-decoration:none;padding:12px 22px;border-radius:10px;font-size:14px;transition:all .25s;cursor:none}
+.contact-btn:hover{border-color:var(--cyan);color:var(--white);background:var(--bg2);box-shadow:0 0 16px rgba(0,229,255,0.1)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:32px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--gray);font-size:13px;position:relative;z-index:1}
+
+/* SECTION DIVIDER */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 48px}
+
+@media(max-width:900px){
+  .hero{flex-direction:column;padding:90px 24px 60px}
+  .hero-right{flex:none;width:100%}
+  .section{padding:70px 24px}
+  .how-grid,.services-grid,.projects-grid{grid-template-columns:1fr}
+  .demo-body{grid-template-columns:1fr;flex-direction:column}
+  .demo-chat{border-right:none;border-bottom:1px solid var(--border)}
+  .cta-section{margin:0 24px 80px;padding:50px 28px}
+  nav{padding:0 24px}
+  .nav-links{display:none}
+  .hero-stats{flex-wrap:wrap;gap:20px}
+  .demo-stats-row{grid-template-columns:1fr 1fr}
+  .dstat:nth-child(2){border-right:none}
+  footer{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="nav-logo-mark">RR</div>
+    <span class="nav-name">Riadur Rahman</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+  </ul>
+  <a href="https://www.facebook.com/syntax.rrk" target="_blank" class="nav-cta">Hire Me</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-left reveal">
+    <div class="status-pill"><span class="status-dot"></span> Available for Projects</div>
+    <h1>
+      Bangladesh's<br>
+      <span class="line2">MCP Server</span><br>
+      Developer
+    </h1>
+    <p class="hero-sub">
+      I connect <strong>Claude AI</strong> to your real business — orders, payments, reports, customers. 
+      Talk to your entire business in <strong>Bangla</strong>. No dashboards. No complexity.
+    </p>
+    <div class="hero-btns">
+      <a href="https://www.facebook.com/syntax.rrk" target="_blank" class="btn-glow">🚀 Get Free Consultation</a>
+      <a href="#projects" class="btn-ghost">View Projects →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n" data-count="15">0</div><div class="hstat-l">MCP Projects</div></div>
+      <div class="hstat"><div class="hstat-n" data-count="3">0</div><div class="hstat-l">Payment Gateways</div></div>
+      <div class="hstat"><div class="hstat-n">100%</div><div class="hstat-l">Bangladesh Focus</div></div>
+    </div>
+  </div>
+
+  <div class="hero-right reveal" style="transition-delay:.2s">
+    <div class="dev-card">
+      <div class="dev-avatar">RR</div>
+      <div class="dev-name">Riadur Rahman</div>
+      <div class="dev-title">MCP Server Developer</div>
+      <div class="dev-info-row">
+        <div class="dev-info-icon">📞</div>
+        <a href="tel:+8801742198809">+880 1742-198809</a>
+      </div>
+      <div class="dev-info-row">
+        <div class="dev-info-icon">✉️</div>
+        <a href="mailto:riadurrahman.shuvo@gmail.com">riadurrahman.shuvo@gmail.com</a>
+      </div>
+      <div class="dev-info-row">
+        <div class="dev-info-icon">🔗</div>
+        <a href="https://www.facebook.com/syntax.rrk" target="_blank">facebook.com/syntax.rrk</a>
+      </div>
+      <div class="dev-badge">⭐ Top Rated • Bangladesh</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">MCP SDK</span>
+        <span class="skill-tag">Claude AI</span>
+        <span class="skill-tag">SQLite</span>
+        <span class="skill-tag">REST API</span>
+        <span class="skill-tag">bKash</span>
+        <span class="skill-tag">Nagad</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="section" id="how">
+  <div class="s-eyebrow reveal"><div class="s-line"></div><div class="s-tag">Simple Process</div></div>
+  <h2 class="s-title reveal">How MCP Works</h2>
+  <p class="s-sub reveal">No technical knowledge needed on your end. Just speak Bangla — Claude handles the rest through the MCP bridge I build for you.</p>
+
+  <div class="how-grid" style="position:relative">
+    <div class="how-card reveal">
+      <div class="how-num">01</div>
+      <div class="how-icon-wrap">💬</div>
+      <h3>You Type in Bangla</h3>
+      <p>Open Claude Desktop and type naturally: <span style="color:var(--violet2);font-family:'JetBrains Mono',monospace;font-size:13px">"আজকের সব pending order দেখাও"</span> — just like texting a friend.</p>
+    </div>
+    <div class="how-card reveal" style="transition-delay:.1s">
+      <div class="how-num">02</div>
+      <div class="how-icon-wrap">⚡</div>
+      <h3>MCP Bridge Activates</h3>
+      <p>The MCP Server I built acts as a real-time translator — Claude's intent is converted into precise database queries and API calls specific to your business.</p>
+    </div>
+    <div class="how-card reveal" style="transition-delay:.2s">
+      <div class="how-num">03</div>
+      <div class="how-icon-wrap">🔗</div>
+      <h3>Your Systems Respond</h3>
+      <p>Your actual database, payment records, inventory — all respond in milliseconds. bKash, Nagad, your order system — everything connected.</p>
+    </div>
+    <div class="how-card reveal" style="transition-delay:.3s">
+      <div class="how-num">04</div>
+      <div class="how-icon-wrap">✅</div>
+      <h3>Claude Replies With Results</h3>
+      <p>Real data, formatted beautifully in Bangla. Orders listed, payments recorded, reports generated — all in one conversation. No switching apps.</p>
+    </div>
+    <div class="how-connector">🔄</div>
+  </div>
+
+  <!-- MCP Architecture Visual -->
+  <div style="margin-top:48px;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:32px;overflow:hidden" class="reveal">
+    <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:24px;font-weight:600">MCP Architecture — How It All Connects</div>
+    <svg viewBox="0 0 900 160" style="width:100%;height:auto">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#00e5ff"/></linearGradient>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+        </marker>
+      </defs>
+      <!-- You box -->
+      <rect x="20" y="50" width="130" height="60" rx="10" fill="#13132a" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="85" y="78" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#a855f7" font-weight="600">You</text>
+      <text x="85" y="96" text-anchor="middle" font-family="Outfit" font-size="11" fill="#6b7280">Bangla Input</text>
+      <!-- Arrow -->
+      <line x1="150" y1="80" x2="218" y2="80" stroke="url(#lg1)" stroke-width="2" marker-end="url(#arr2)"/>
+      <!-- Claude -->
+      <rect x="220" y="40" width="150" height="80" rx="10" fill="#13132a" stroke="#00e5ff" stroke-width="1.5"/>
+      <text x="295" y="73" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#00e5ff" font-weight="600">Claude AI</text>
+      <text x="295" y="91" text-anchor="middle" font-family="Outfit" font-size="11" fill="#6b7280">Understands</text>
+      <text x="295" y="107" text-anchor="middle" font-family="Outfit" font-size="11" fill="#6b7280">your intent</text>
+      <!-- Arrow -->
+      <line x1="370" y1="80" x2="438" y2="80" stroke="url(#lg1)" stroke-width="2" marker-end="url(#arr2)"/>
+      <!-- MCP -->
+      <rect x="440" y="30" width="160" height="100" rx="10" fill="rgba(124,58,237,0.12)" stroke="#7c3aed" stroke-width="2"/>
+      <text x="520" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#a855f7" font-weight="700">MCP Server</text>
+      <text x="520" y="88" text-anchor="middle" font-family="Outfit" font-size="11" fill="#6b7280">Built by Riadur</text>
+      <text x="520" y="104" text-anchor="middle" font-family="Outfit" font-size="11" fill="#6b7280">Protocol Bridge</text>
+      <!-- Arrows to tools -->
+      <line x1="600" y1="55" x2="666" y2="38" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".6" marker-end="url(#arr2)"/>
+      <line x1="600" y1="75" x2="666" y2="78" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".6" marker-end="url(#arr2)"/>
+      <line x1="600" y1="98" x2="666" y2="118" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".6" marker-end="url(#arr2)"/>
+      <!-- Tool boxes -->
+      <rect x="668" y="20" width="120" height="36" rx="8" fill="#13132a" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+      <text x="728" y="42" text-anchor="middle" font-family="Outfit" font-size="12" fill="#9ca3af">Your Database</text>
+      <rect x="668" y="62" width="120" height="36" rx="8" fill="#13132a" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+      <text x="728" y="84" text-anchor="middle" font-family="Outfit" font-size="12" fill="#9ca3af">bKash / Nagad</text>
+      <rect x="668" y="102" width="120" height="36" rx="8" fill="#13132a" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+      <text x="728" y="124" text-anchor="middle" font-family="Outfit" font-size="12" fill="#9ca3af">Orders & Reports</text>
+    </svg>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── LIVE DEMO ── -->
+<section class="section" id="demo">
+  <div class="s-eyebrow reveal"><div class="s-line"></div><div class="s-tag">Interactive Demo</div></div>
+  <h2 class="s-title reveal">See It In Action</h2>
+  <p class="s-sub reveal">Click the commands below to see exactly how MCP responds to real Bangla business requests in real-time.</p>
+
+  <div class="demo-outer reveal">
+    <div class="demo-titlebar">
+      <div class="tdot" style="background:#ff5f57"></div>
+      <div class="tdot" style="background:#ffbd2e"></div>
+      <div class="tdot" style="background:#28ca41"></div>
+      <span class="title">Claude Desktop — E-Commerce MCP Server v2.1</span>
+      <span class="badge">● CONNECTED</span>
+    </div>
+    <div class="demo-stats-row">
+      <div class="dstat"><div class="dstat-n">43</div><div class="dstat-l">Total Orders</div></div>
+      <div class="dstat"><div class="dstat-n">৳68.4k</div><div class="dstat-l">Revenue</div></div>
+      <div class="dstat"><div class="dstat-n">7</div><div class="dstat-l">Pending</div></div>
+      <div class="dstat"><div class="dstat-n">38</div><div class="dstat-l">Delivered</div></div>
+    </div>
+    <div class="demo-body">
+      <div class="demo-chat" id="demo-chat">
+        <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gray);margin-bottom:16px;font-weight:600">Click a command below to try →</div>
+        <div class="chat-msg user" id="msg-user-1" style="display:none">
+          <div class="label">You</div>
+          <div class="bubble" id="user-text-1"></div>
+        </div>
+        <div class="chat-msg ai" id="msg-ai-1" style="display:none">
+          <div class="label">Claude via MCP</div>
+          <div class="bubble" id="ai-text-1"></div>
+        </div>
+      </div>
+      <div class="demo-result">
+        <div class="demo-tabs" id="demo-tabs">
+          <div class="dtab active" onclick="switchTab('orders')">Orders</div>
+          <div class="dtab" onclick="switchTab('payments')">Payments</div>
+          <div class="dtab" onclick="switchTab('report')">Report</div>
+        </div>
+        <div id="tab-orders">
+          <div class="result-title">Pending Orders — Real-time</div>
+          <table class="result-table">
+            <tr><th>#</th><th>Customer</th><th>Amount</th><th>Status</th></tr>
+            <tr><td>101</td><td>Karim Mia</td><td>৳800</td><td><span class="status-badge s-pending">Pending</span></td></tr>
+            <tr><td>102</td><td>Rahim Ahmed</td><td>৳1,200</td><td><span class="status-badge s-pending">Pending</span></td></tr>
+            <tr><td>103</td><td>Salam Bhai</td><td>৳2,400</td><td><span class="status-badge s-paid">Paid</span></td></tr>
+            <tr><td>104</td><td>Nur Islam</td><td>৳650</td><td><span class="status-badge s-delivered">Delivered</span></td></tr>
+            <tr><td>105</td><td>Farida Khatun</td><td>৳3,200</td><td><span class="status-badge s-pending">Pending</span></td></tr>
+          </table>
+        </div>
+        <div id="tab-payments" style="display:none">
+          <div class="result-title">Payment Breakdown</div>
+          <table class="result-table">
+            <tr><th>Method</th><th>Count</th><th>Total</th></tr>
+            <tr><td style="color:#e879f9">bKash</td><td>18</td><td>৳28,400</td></tr>
+            <tr><td style="color:#f97316">Nagad</td><td>12</td><td>৳19,200</td></tr>
+            <tr><td style="color:#22d3ee">Rocket</td><td>8</td><td>৳11,800</td></tr>
+            <tr><td style="color:var(--gray2)">Cash</td><td>5</td><td>৳9,000</td></tr>
+          </table>
+        </div>
+        <div id="tab-report" style="display:none">
+          <div class="result-title">March 2025 — Sales Report</div>
+          <table class="result-table">
+            <tr><th>Metric</th><th>Value</th></tr>
+            <tr><td>Total Revenue</td><td style="color:var(--cyan)">৳68,400</td></tr>
+            <tr><td>Total Orders</td><td>43</td></tr>
+            <tr><td>Avg. Order Value</td><td>৳1,590</td></tr>
+            <tr><td>Best Day</td><td>Mar 12 — ৳12,000</td></tr>
+            <tr><td>Top Customer</td><td>Rahim Ahmed (5 orders)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Buttons -->
+  <div style="display:flex;flex-wrap:wrap;gap:10px" class="reveal">
+    <button class="demo-cmd-btn" onclick="runDemo(1)">📋 "Pending orders dekhao"</button>
+    <button class="demo-cmd-btn" onclick="runDemo(2)">💳 "bKash payment record koro"</button>
+    <button class="demo-cmd-btn" onclick="runDemo(3)">📊 "Sales report dao"</button>
+    <button class="demo-cmd-btn" onclick="runDemo(4)">📦 "Stock check koro"</button>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SERVICES ── -->
+<section class="section" id="services">
+  <div class="s-eyebrow reveal"><div class="s-line"></div><div class="s-tag">What I Offer</div></div>
+  <h2 class="s-title reveal">Services & Pricing</h2>
+  <p class="s-sub reveal">Transparent pricing. Bangladesh-friendly rates. No hidden costs.</p>
+  <div class="services-grid">
+    <div class="svc-card reveal">
+      <div class="svc-icon" style="background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.25)">🛒</div>
+      <h3>E-Commerce MCP</h3>
+      <p>Complete shop automation. Talk to Claude in Bangla to manage everything.</p>
+      <ul class="svc-features">
+        <li>Product add / edit / delete</li>
+        <li>Order & delivery management</li>
+        <li>bKash, Nagad, Cash payments</li>
+        <li>Auto invoice generation</li>
+        <li>Inventory & stock alerts</li>
+      </ul>
+      <div class="svc-price">৳5,500 <span>one-time</span></div>
+    </div>
+    <div class="svc-card featured reveal" style="transition-delay:.1s">
+      <div class="svc-feat-badge">Most Popular</div>
+      <div class="svc-icon" style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25)">🔗</div>
+      <h3>Custom Integration</h3>
+      <p>Connect Claude to any existing system — CRM, website, database, or third-party API.</p>
+      <ul class="svc-features">
+        <li>Any REST API integration</li>
+        <li>Existing system connection</li>
+        <li>Custom tool development</li>
+        <li>Multi-system orchestration</li>
+        <li>Full testing & deployment</li>
+      </ul>
+      <div class="svc-price">৳8,500+ <span>based on scope</span></div>
+    </div>
+    <div class="svc-card reveal" style="transition-delay:.2s">
+      <div class="svc-icon" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2)">🛠️</div>
+      <h3>Monthly Support</h3>
+      <p>Ongoing maintenance, updates, new features, and priority support for your MCP server.</p>
+      <ul class="svc-features">
+        <li>Bug fixes & updates</li>
+        <li>New feature additions</li>
+        <li>Performance monitoring</li>
+        <li>Priority response</li>
+        <li>Monthly health report</li>
+      </ul>
+      <div class="svc-price">৳2,000 <span>/month</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── PROJECTS ── -->
+<section class="section" id="projects">
+  <div class="s-eyebrow reveal"><div class="s-line"></div><div class="s-tag">Portfolio</div></div>
+  <h2 class="s-title reveal">Projects Built</h2>
+  <p class="s-sub reveal">Real MCP servers. Real businesses. Real results. 15+ projects completed across Bangladesh.</p>
+  <div class="projects-grid">
+
+    <!-- Project 1 -->
+    <div class="proj-card reveal">
+      <div class="proj-img">
+        <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="#0c0c1e"/>
+          <rect x="12" y="12" width="376" height="156" rx="8" fill="#13132a" stroke="rgba(124,58,237,0.3)" stroke-width="1"/>
+          <!-- top bar -->
+          <rect x="12" y="12" width="376" height="32" rx="8" fill="#1a1a38"/>
+          <circle cx="30" cy="28" r="5" fill="#ff5f57"/><circle cx="46" cy="28" r="5" fill="#ffbd2e"/><circle cx="62" cy="28" r="5" fill="#28ca41"/>
+          <text x="200" y="32" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b7280">E-Commerce MCP Server</text>
+          <!-- sidebar -->
+          <rect x="12" y="44" width="80" height="124" rx="0" fill="#10102a"/>
+          <rect x="20" y="56" width="64" height="22" rx="5" fill="rgba(124,58,237,0.25)" stroke="rgba(124,58,237,0.5)" stroke-width="1"/>
+          <text x="52" y="71" text-anchor="middle" font-family="monospace" font-size="9" fill="#a855f7">Orders</text>
+          <rect x="20" y="82" width="64" height="20" rx="5" fill="transparent"/>
+          <text x="52" y="96" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">Products</text>
+          <rect x="20" y="106" width="64" height="20" rx="5" fill="transparent"/>
+          <text x="52" y="120" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">Payments</text>
+          <rect x="20" y="130" width="64" height="20" rx="5" fill="transparent"/>
+          <text x="52" y="144" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">Reports</text>
+          <!-- content -->
+          <rect x="100" y="50" width="120" height="50" rx="6" fill="#1a1a38" stroke="rgba(0,229,255,0.2)" stroke-width="1"/>
+          <text x="160" y="68" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">Total Orders</text>
+          <text x="160" y="86" text-anchor="middle" font-family="monospace" font-size="16" fill="#00e5ff" font-weight="700">43</text>
+          <rect x="228" y="50" width="120" height="50" rx="6" fill="#1a1a38" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+          <text x="288" y="68" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">Revenue</text>
+          <text x="288" y="86" text-anchor="middle" font-family="monospace" font-size="14" fill="#10b981" font-weight="700">৳68.4k</text>
+          <!-- chat -->
+          <rect x="100" y="108" width="248" height="54" rx="6" fill="#10102a" stroke="rgba(124,58,237,0.2)" stroke-width="1"/>
+          <text x="112" y="124" font-family="monospace" font-size="9" fill="#a855f7">You: "Pending orders dekhao"</text>
+          <text x="112" y="140" font-family="monospace" font-size="9" fill="#00e5ff">Claude: ✓ Found 7 pending orders...</text>
+          <text x="112" y="154" font-family="monospace" font-size="9" fill="#6b7280">#101 Karim — ৳800 — bKash</text>
+        </svg>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags"><span class="proj-tag pt-v">E-Commerce</span><span class="proj-tag pt-c">bKash</span></div>
+        <h3>BD E-Commerce MCP</h3>
+        <p>Full shop management — Claude handles everything in Bangla. bKash, Nagad & Rocket integrated.</p>
+        <div class="proj-chips"><span class="pchip">Orders</span><span class="pchip">Inventory</span><span class="pchip">Payments</span><span class="pchip">Invoice</span></div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="proj-card reveal" style="transition-delay:.1s">
+      <div class="proj-img">
+        <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="#0c0c1e"/>
+          <rect x="12" y="12" width="376" height="156" rx="8" fill="#13132a" stroke="rgba(0,229,255,0.25)" stroke-width="1"/>
+          <rect x="12" y="12" width="376" height="32" rx="8" fill="#1a1a38"/>
+          <circle cx="30" cy="28" r="5" fill="#ff5f57"/><circle cx="46" cy="28" r="5" fill="#ffbd2e"/><circle cx="62" cy="28" r="5" fill="#28ca41"/>
+          <text x="200" y="32" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b7280">Sales Analytics MCP</text>
+          <!-- Chart bars -->
+          <rect x="28" y="100" width="28" height="60" rx="3" fill="rgba(124,58,237,0.5)"/>
+          <rect x="64" y="80" width="28" height="80" rx="3" fill="rgba(124,58,237,0.6)"/>
+          <rect x="100" y="60" width="28" height="100" rx="3" fill="rgba(0,229,255,0.6)"/>
+          <rect x="136" y="75" width="28" height="85" rx="3" fill="rgba(124,58,237,0.5)"/>
+          <rect x="172" y="50" width="28" height="110" rx="3" fill="rgba(0,229,255,0.8)"/>
+          <text x="42" y="170" text-anchor="middle" font-family="monospace" font-size="8" fill="#6b7280">Jan</text>
+          <text x="78" y="170" text-anchor="middle" font-family="monospace" font-size="8" fill="#6b7280">Feb</text>
+          <text x="114" y="170" text-anchor="middle" font-family="monospace" font-size="8" fill="#00e5ff">Mar</text>
+          <text x="150" y="170" text-anchor="middle" font-family="monospace" font-size="8" fill="#6b7280">Apr</text>
+          <text x="186" y="170" text-anchor="middle" font-family="monospace" font-size="8" fill="#00e5ff">May</text>
+          <!-- stats -->
+          <rect x="220" y="50" width="156" height="40" rx="6" fill="#10102a" stroke="rgba(16,185,129,0.25)" stroke-width="1"/>
+          <text x="298" y="66" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">Total Revenue</text>
+          <text x="298" y="82" text-anchor="middle" font-family="monospace" font-size="14" fill="#10b981" font-weight="700">৳3.2 Lakh</text>
+          <rect x="220" y="98" width="72" height="36" rx="6" fill="#10102a" stroke="rgba(0,229,255,0.2)" stroke-width="1"/>
+          <text x="256" y="113" text-anchor="middle" font-family="monospace" font-size="8" fill="#6b7280">Orders</text>
+          <text x="256" y="127" text-anchor="middle" font-family="monospace" font-size="13" fill="#00e5ff">186</text>
+          <rect x="298" y="98" width="78" height="36" rx="6" fill="#10102a" stroke="rgba(245,158,11,0.2)" stroke-width="1"/>
+          <text x="337" y="113" text-anchor="middle" font-family="monospace" font-size="8" fill="#6b7280">Avg Order</text>
+          <text x="337" y="127" text-anchor="middle" font-family="monospace" font-size="12" fill="#f59e0b">৳1,720</text>
+          <rect x="220" y="142" width="156" height="22" rx="4" fill="#10102a"/>
+          <text x="228" y="156" font-family="monospace" font-size="8" fill="#a855f7">Claude: "May was your best month! ৳3.2L 🎉"</text>
+        </svg>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags"><span class="proj-tag pt-c">Analytics</span><span class="proj-tag pt-g">Reports</span></div>
+        <h3>Sales Analytics MCP</h3>
+        <p>Ask Claude "এই মাসে কত income হলো" — get a full breakdown with charts instantly.</p>
+        <div class="proj-chips"><span class="pchip">Revenue</span><span class="pchip">Trends</span><span class="pchip">Forecasting</span></div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="proj-card reveal" style="transition-delay:.2s">
+      <div class="proj-img">
+        <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="#0c0c1e"/>
+          <rect x="12" y="12" width="376" height="156" rx="8" fill="#13132a" stroke="rgba(245,158,11,0.25)" stroke-width="1"/>
+          <rect x="12" y="12" width="376" height="32" rx="8" fill="#1a1a38"/>
+          <circle cx="30" cy="28" r="5" fill="#ff5f57"/><circle cx="46" cy="28" r="5" fill="#ffbd2e"/><circle cx="62" cy="28" r="5" fill="#28ca41"/>
+          <text x="200" y="32" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b7280">Payment Tracking MCP</text>
+          <!-- Payment rows -->
+          <rect x="20" y="52" width="360" height="24" rx="4" fill="#10102a" stroke="rgba(232,121,249,0.3)" stroke-width="1"/>
+          <text x="32" y="68" font-family="monospace" font-size="10" fill="#e879f9">●</text>
+          <text x="48" y="68" font-family="monospace" font-size="10" fill="#d4d4d8">bKash</text>
+          <text x="130" y="68" font-family="monospace" font-size="10" fill="#6b7280">BK9923X</text>
+          <text x="260" y="68" font-family="monospace" font-size="10" fill="#d4d4d8">৳1,500</text>
+          <text x="320" y="68" font-family="monospace" font-size="9" fill="#10b981">● PAID</text>
+          <rect x="20" y="82" width="360" height="24" rx="4" fill="#10102a" stroke="rgba(249,115,22,0.3)" stroke-width="1"/>
+          <text x="32" y="98" font-family="monospace" font-size="10" fill="#f97316">●</text>
+          <text x="48" y="98" font-family="monospace" font-size="10" fill="#d4d4d8">Nagad</text>
+          <text x="130" y="98" font-family="monospace" font-size="10" fill="#6b7280">NG7712B</text>
+          <text x="260" y="98" font-family="monospace" font-size="10" fill="#d4d4d8">৳800</text>
+          <text x="320" y="98" font-family="monospace" font-size="9" fill="#10b981">● PAID</text>
+          <rect x="20" y="112" width="360" height="24" rx="4" fill="#10102a" stroke="rgba(34,211,238,0.3)" stroke-width="1"/>
+          <text x="32" y="128" font-family="monospace" font-size="10" fill="#22d3ee">●</text>
+          <text x="48" y="128" font-family="monospace" font-size="10" fill="#d4d4d8">Rocket</text>
+          <text x="130" y="128" font-family="monospace" font-size="10" fill="#6b7280">RK4490C</text>
+          <text x="260" y="128" font-family="monospace" font-size="10" fill="#d4d4d8">৳2,200</text>
+          <text x="320" y="128" font-family="monospace" font-size="9" fill="#f59e0b">● PENDING</text>
+          <rect x="20" y="144" width="360" height="22" rx="4" fill="rgba(124,58,237,0.1)"/>
+          <text x="32" y="158" font-family="monospace" font-size="9" fill="#a855f7">Claude: "3 transactions today. Total: ৳4,500 received ✓"</text>
+        </svg>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags"><span class="proj-tag pt-o">Payments</span><span class="proj-tag pt-v">Tracking</span></div>
+        <h3>Payment Tracking MCP</h3>
+        <p>Record and track bKash, Nagad, Rocket payments with transaction IDs. Instant confirmation.</p>
+        <div class="proj-chips"><span class="pchip">bKash</span><span class="pchip">Nagad</span><span class="pchip">Rocket</span><span class="pchip">Cash</span></div>
+      </div>
+    </div>
+
+    <!-- Project 4 -->
+    <div class="proj-card reveal" style="transition-delay:.3s">
+      <div class="proj-img">
+        <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="#0c0c1e"/>
+          <rect x="12" y="12" width="376" height="156" rx="8" fill="#13132a" stroke="rgba(16,185,129,0.25)" stroke-width="1"/>
+          <rect x="12" y="12" width="376" height="32" rx="8" fill="#1a1a38"/>
+          <circle cx="30" cy="28" r="5" fill="#ff5f57"/><circle cx="46" cy="28" r="5" fill="#ffbd2e"/><circle cx="62" cy="28" r="5" fill="#28ca41"/>
+          <text x="200" y="32" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b7280">Invoice Generator MCP</text>
+          <!-- Invoice mockup -->
+          <rect x="28" y="50" width="170" height="118" rx="6" fill="#10102a" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+          <rect x="28" y="50" width="170" height="28" rx="6" fill="rgba(16,185,129,0.15)"/>
+          <text x="113" y="68" text-anchor="middle" font-family="monospace" font-size="10" fill="#10b981">INVOICE #0047</text>
+          <text x="36" y="92" font-family="monospace" font-size="8" fill="#6b7280">Customer: Rahim Ahmed</text>
+          <text x="36" y="106" font-family="monospace" font-size="8" fill="#6b7280">Date: 17 March 2025</text>
+          <line x1="36" y1="112" x2="190" y2="112" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <text x="36" y="124" font-family="monospace" font-size="8" fill="#9ca3af">Panjabi x2</text>
+          <text x="160" y="124" text-anchor="end" font-family="monospace" font-size="8" fill="#d4d4d8">৳2,400</text>
+          <text x="36" y="136" font-family="monospace" font-size="8" fill="#9ca3af">Shirt x1</text>
+          <text x="160" y="136" text-anchor="end" font-family="monospace" font-size="8" fill="#d4d4d8">৳800</text>
+          <line x1="36" y1="142" x2="190" y2="142" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <text x="36" y="154" font-family="monospace" font-size="9" fill="#10b981" font-weight="700">Total: ৳3,200</text>
+          <!-- chat -->
+          <rect x="210" y="50" width="166" height="118" rx="6" fill="#10102a" stroke="rgba(124,58,237,0.2)" stroke-width="1"/>
+          <text x="220" y="68" font-family="monospace" font-size="9" fill="#a855f7">You:</text>
+          <text x="220" y="82" font-family="monospace" font-size="8" fill="#a855f7">"Order #47 er invoice</text>
+          <text x="220" y="94" font-family="monospace" font-size="8" fill="#a855f7">banao"</text>
+          <line x1="218" y1="102" x2="368" y2="102" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <text x="220" y="118" font-family="monospace" font-size="9" fill="#00e5ff">Claude:</text>
+          <text x="220" y="132" font-family="monospace" font-size="8" fill="#10b981">✓ Invoice generated!</text>
+          <text x="220" y="146" font-family="monospace" font-size="8" fill="#6b7280">INV-0047 ready</text>
+          <text x="220" y="160" font-family="monospace" font-size="8" fill="#6b7280">Total: ৳3,200</text>
+        </svg>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags"><span class="proj-tag pt-g">Invoice</span><span class="proj-tag pt-c">Auto</span></div>
+        <h3>Auto Invoice Generator</h3>
+        <p>Say "Order #47 er invoice banao" — Claude instantly generates a complete formatted invoice.</p>
+        <div class="proj-chips"><span class="pchip">PDF</span><span class="pchip">Auto-fill</span><span class="pchip">Bangla</span></div>
+      </div>
+    </div>
+
+    <!-- Project 5 -->
+    <div class="proj-card reveal" style="transition-delay:.4s">
+      <div class="proj-img">
+        <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="#0c0c1e"/>
+          <rect x="12" y="12" width="376" height="156" rx="8" fill="#13132a" stroke="rgba(168,85,247,0.25)" stroke-width="1"/>
+          <rect x="12" y="12" width="376" height="32" rx="8" fill="#1a1a38"/>
+          <circle cx="30" cy="28" r="5" fill="#ff5f57"/><circle cx="46" cy="28" r="5" fill="#ffbd2e"/><circle cx="62" cy="28" r="5" fill="#28ca41"/>
+          <text x="200" y="32" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b7280">Customer Management MCP</text>
+          <!-- Customer cards -->
+          <rect x="20" y="50" width="168" height="56" rx="6" fill="#10102a" stroke="rgba(168,85,247,0.3)" stroke-width="1"/>
+          <circle cx="44" cy="70" r="14" fill="rgba(168,85,247,0.2)" stroke="rgba(168,85,247,0.5)" stroke-width="1"/>
+          <text x="44" y="74" text-anchor="middle" font-family="monospace" font-size="10" fill="#a855f7">R</text>
+          <text x="66" y="67" font-family="monospace" font-size="10" fill="#d4d4d8">Rahim Ahmed</text>
+          <text x="66" y="80" font-family="monospace" font-size="8" fill="#6b7280">5 orders • ৳8,200</text>
+          <text x="180" y="74" text-anchor="end" font-family="monospace" font-size="8" fill="#10b981">● VIP</text>
+          <text x="26" y="99" font-family="monospace" font-size="8" fill="#6b7280">Last order: 3 days ago</text>
+
+          <rect x="20" y="114" width="168" height="50" rx="6" fill="#10102a" stroke="rgba(0,229,255,0.2)" stroke-width="1"/>
+          <circle cx="44" cy="132" r="14" fill="rgba(0,229,255,0.1)" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+          <text x="44" y="136" text-anchor="middle" font-family="monospace" font-size="10" fill="#00e5ff">K</text>
+          <text x="66" y="129" font-family="monospace" font-size="10" fill="#d4d4d8">Karim Mia</text>
+          <text x="66" y="142" font-family="monospace" font-size="8" fill="#6b7280">3 orders • ৳3,800</text>
+          <text x="180" y="136" text-anchor="end" font-family="monospace" font-size="8" fill="#00e5ff">● Regular</text>
+
+          <!-- chat -->
+          <rect x="200" y="50" width="176" height="114" rx="6" fill="#10102a" stroke="rgba(124,58,237,0.2)" stroke-width="1"/>
+          <text x="212" y="68" font-family="monospace" font-size="9" fill="#a855f7">You: "Rahim er info dao"</text>
+          <line x1="208" y1="76" x2="368" y2="76" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <text x="212" y="90" font-family="monospace" font-size="9" fill="#00e5ff">Claude: ✓ Rahim Ahmed</text>
+          <text x="212" y="104" font-family="monospace" font-size="8" fill="#6b7280">📞 01712-XXXXXX</text>
+          <text x="212" y="116" font-family="monospace" font-size="8" fill="#6b7280">Orders: 5 total</text>
+          <text x="212" y="128" font-family="monospace" font-size="8" fill="#10b981">Spent: ৳8,200 ⭐VIP</text>
+          <text x="212" y="140" font-family="monospace" font-size="8" fill="#6b7280">Last: Panjabi, 3d ago</text>
+          <text x="212" y="154" font-family="monospace" font-size="8" fill="#f59e0b">Due: ৳1,200</text>
+        </svg>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags"><span class="proj-tag pt-v">CRM</span><span class="proj-tag pt-o">Customers</span></div>
+        <h3>Customer Management MCP</h3>
+        <p>Full customer history, order tracking, VIP tagging, and due payment reminders — all via chat.</p>
+        <div class="proj-chips"><span class="pchip">History</span><span class="pchip">VIP Tags</span><span class="pchip">Dues</span></div>
+      </div>
+    </div>
+
+    <!-- Project 6 - Coming Soon style -->
+    <div class="proj-card reveal" style="transition-delay:.5s;border-style:dashed;opacity:.8">
+      <div class="proj-img" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+        <div style="font-size:36px">🚧</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gray)">New project in progress</div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tags"><span class="proj-tag pt-c">Coming Soon</span></div>
+        <h3>Supplier & PO MCP</h3>
+        <p>Manage suppliers, purchase orders, and restock automation entirely through Claude conversation.</p>
+        <div class="proj-chips"><span class="pchip">Suppliers</span><span class="pchip">PO Tracking</span><span class="pchip">Auto Restock</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── CTA ── -->
+<div class="cta-section reveal" id="contact">
+  <div class="cta-glow-left"></div>
+  <div class="cta-glow-right"></div>
+  <div class="free-tag">🎁 First 3 Clients — Free Setup & Consultation</div>
+  <h2>Ready to Automate<br><span>Your Business?</span></h2>
+  <p>Tell me what you need. I'll build it. Your business speaks Bangla — your AI should too.</p>
+  <a href="https://www.facebook.com/syntax.rrk" target="_blank" class="btn-glow" style="display:inline-flex;margin-bottom:8px">
+    💬 Message Me on Facebook
+  </a>
+  <div class="contact-row">
+    <a href="https://www.facebook.com/syntax.rrk" target="_blank" class="contact-btn">📘 facebook.com/syntax.rrk</a>
+    <a href="https://wa.me/8801742198809" target="_blank" class="contact-btn">💚 WhatsApp +8801742198809</a>
+    <a href="mailto:riadurrahman.shuvo@gmail.com" class="contact-btn">✉️ riadurrahman.shuvo@gmail.com</a>
+  </div>
+</div>
+
+<footer>
+  <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px;color:var(--white)">Riadur Rahman</div>
+  <div>MCP Server Developer • Bangladesh</div>
+  <div style="color:var(--violet2)">Built with Claude AI + Python ⚡</div>
+</footer>
+
+</div><!-- /wrap -->
+
+<style>
+.demo-cmd-btn{background:var(--bg2);border:1px solid var(--border);color:var(--gray2);padding:10px 18px;border-radius:10px;font-size:13px;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .2s}
+.demo-cmd-btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,0.05)}
+</style>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 60);
+});
+document.querySelectorAll('a,button,.proj-card,.svc-card,.how-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.8)'; ring.style.borderColor = 'rgba(0,229,255,0.8)'; });
+  el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.borderColor = 'rgba(0,229,255,0.5)'; });
+});
+
+// Canvas particle background
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const particles = Array.from({length: 70}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 1.5 + 0.3,
+  dx: (Math.random() - .5) * .3,
+  dy: (Math.random() - .5) * .3,
+  color: Math.random() > .5 ? '#7c3aed' : '#00e5ff',
+  opacity: Math.random() * .5 + .1
+}));
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.opacity;
+    ctx.fill();
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+  });
+  // Draw connecting lines
+  ctx.globalAlpha = .08;
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i+1; j < particles.length; j++) {
+      const d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = .5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => obs.observe(el));
+
+// Count up animation
+function countUp(el) {
+  const target = parseInt(el.getAttribute('data-count'));
+  if (!target) return;
+  let current = 0;
+  const step = Math.ceil(target / 30);
+  const t = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current + '+';
+    if (current >= target) clearInterval(t);
+  }, 50);
+}
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('[data-count]').forEach(countUp);
+      statsObs.unobserve(e.target);
+    }
+  });
+}, { threshold: .5 });
+document.querySelectorAll('.hero-stats').forEach(el => statsObs.observe(el));
+
+// Demo interactions
+const demos = {
+  1: {
+    user: '"Pending orders dekhao"',
+    ai: '✓ Found 7 pending orders from your database!',
+    tab: 'orders'
+  },
+  2: {
+    user: '"Order #101 er bKash payment record koro ৳800, TrxID: BK9923X"',
+    ai: '✓ Payment recorded! Order #101 → PAID | bKash ৳800 | TrxID: BK9923X',
+    tab: 'payments'
+  },
+  3: {
+    user: '"Ei maaser complete sales report dao"',
+    ai: '✓ March 2025: Total Revenue ৳68,400 | 43 Orders | Top: Rahim Ahmed',
+    tab: 'report'
+  },
+  4: {
+    user: '"Kono product er stock 10 er niche ache?"',
+    ai: '⚠️ 3 products low on stock: Panjabi (8), Hijab (5), Kids Shirt (3)',
+    tab: 'orders'
+  }
+};
+
+function runDemo(n) {
+  const d = demos[n];
+  const mu = document.getElementById('msg-user-1');
+  const ma = document.getElementById('msg-ai-1');
+  const ut = document.getElementById('user-text-1');
+  const at = document.getElementById('ai-text-1');
+  mu.style.display = 'block';
+  ma.style.display = 'none';
+  ut.textContent = d.user;
+  switchTab(d.tab);
+  setTimeout(() => {
+    ma.style.display = 'block';
+    at.textContent = '';
+    let i = 0;
+    const typer = setInterval(() => {
+      at.textContent += d.ai[i++];
+      if (i >= d.ai.length) clearInterval(typer);
+    }, 22);
+  }, 600);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById('tab-' + name).style.display = 'block';
+  document.querySelectorAll('.dtab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name.replace('report','report').replace('orders','order').replace('payments','payment'))) t.classList.add('active');
+  });
+}
+</script>
+</body>
+</html>
